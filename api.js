@@ -48,36 +48,32 @@ const RANDOM_SEEDS = {
   }
   
   function fetchArtistPhoto(artistName) {
-    return new Promise((resolve) => {
-      const callbackName = 'deezerCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-      const script = document.createElement('script');
-  
-      const timeout = setTimeout(() => {
-        cleanup();
-        resolve('');
-      }, 5000);
-  
-      function cleanup() {
-        clearTimeout(timeout);
-        delete window[callbackName];
-        if (script.parentNode) script.parentNode.removeChild(script);
-      }
-  
-      window[callbackName] = (data) => {
-        cleanup();
-        const first = data?.data?.[0];
-        resolve(first?.picture_big || first?.picture_medium || '');
-      };
-  
-      script.onerror = () => {
-        cleanup();
-        resolve('');
-      };
-  
-      script.src = `https://api.deezer.com/search/artist?q=${encodeURIComponent(artistName)}&output=jsonp&callback=${callbackName}`;
-      document.body.appendChild(script);
-    });
-  }
+  return new Promise((resolve) => {
+    const callbackName = 'deezerCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    const script = document.createElement('script');
+    let settled = false;
+
+    function finish(value = '') {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      try { delete window[callbackName]; } catch (_) {}
+      if (script.parentNode) script.parentNode.removeChild(script);
+      resolve(value);
+    }
+
+    const timeout = setTimeout(() => finish(''), 3500);
+
+    window[callbackName] = (data) => {
+      const first = data?.data?.[0];
+      finish(first?.picture_big || first?.picture_medium || '');
+    };
+
+    script.onerror = () => finish('');
+    script.src = `https://api.deezer.com/search/artist?q=${encodeURIComponent(artistName)}&output=jsonp&callback=${callbackName}`;
+    (document.head || document.body).appendChild(script);
+  });
+}
   
   function mapItunesItem(item, entity) {
     const isSong = entity === 'song';

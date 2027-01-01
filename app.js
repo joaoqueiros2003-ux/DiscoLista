@@ -319,6 +319,7 @@ async function performSearch() {
   } catch (err) {
     console.error(err);
     searchStatus.textContent = 'Erro ao ligar ao iTunes. Verifica a tua ligação à internet e tenta novamente.';
+    searchStatus.textContent = `Erro: ${err.message || 'Falha na ligação'}`;
   }
 }
 

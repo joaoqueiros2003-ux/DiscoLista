@@ -16,16 +16,29 @@ const RANDOM_SEEDS = {
   };
   
   async function itunesFetch(endpoint, params) {
-      const query = new URLSearchParams(params);
-      const url = `https://itunes.apple.com/${endpoint}?${query.toString()}`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 9000);
     
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
+      try {
+        const query = new URLSearchParams(params);
+        const url = `https://itunes.apple.com/${endpoint}?${query.toString()}`;
+        const response = await fetch(url, { signal: controller.signal });
+    
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+    
+        const data = await response.json();
+        return data.results || [];
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          throw new Error('Tempo limite excedido ao ligar ao iTunes');
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
       }
-      const data = await response.json();
-      return data.results || [];
-}
+    }
   
   function fetchArtistPhoto(artistName) {
   return new Promise((resolve) => {
@@ -91,24 +104,27 @@ const RANDOM_SEEDS = {
   }
   
   async function searchMusicAPI(term, entity = 'album', genre = '', limit = 30) {
-  const queryTerm = (term && term.trim()) || genre || 'music';
-  const raw = await itunesFetch('search', {
-    term: queryTerm,
-    media: 'music',
-    entity,
-    limit: String(limit),
-    country: 'PT'
-  });
-
-  let mapped = raw
-    .map(item => mapItunesItem(item, entity))
-    .filter(item => item.id);
-
-  if (genre) {
-    const gLower = genre.toLowerCase();
-    const filtered = mapped.filter(item => item.genre.toLowerCase().includes(gLower));
-    if (filtered.length > 0) mapped = filtered;
-  }
+      const queryTerm = (term && term.trim()) || genre || 'music';
+      const raw = await itunesFetch('search', {
+        term: queryTerm,
+        media: 'music',
+        entity,
+        limit: String(limit),
+        country: 'PT'
+      });
+    
+      let mapped = raw
+        .map(item => mapItunesItem(item, entity))
+        .filter(item => item.id);
+    
+      if (genre) {
+        const gLower = genre.toLowerCase();
+        const filtered = mapped.filter(item => item.genre.toLowerCase().includes(gLower));
+        if (filtered.length > 0) mapped = filtered;
+      }
+    
+      return mapped;
+    }
 
   // Só chama a Deezer se for pesquisa de artistas (sem bloquear o resto se falhar)
   if (entity === 'musicArtist') {

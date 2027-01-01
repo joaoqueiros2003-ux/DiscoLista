@@ -64,7 +64,9 @@ const API = (() => {
   };
 
   return {
-    procurar: (term, entity, limit = 50) => itunes('search', { term, entity, limit, media: 'music' }),
+    // No iPhone, a Apple reencaminha /search com media=music para musics:// (app Música).
+    // Por isso a pesquisa usa //search e só o entity, sem media.
+    procurar: (term, entity, limit = 50) => itunes('/search', { term, entity, limit }),
     lookup: (id, entity) => itunes('lookup', { id, entity, limit: 200, media: 'music' }),
     async fotoArtista(nome) {
       const d = await jsonp(`https://api.deezer.com/search/artist?output=jsonp&limit=5&q=${encodeURIComponent(nome)}`, 4000);

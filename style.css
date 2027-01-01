@@ -1,0 +1,59 @@
+:root{--bg:#17131f;--sup:#231d30;--linha:#3a324b;--txt:#f3eff9;--suave:#aaa1bc;--ambar:#ffb000;--rosa:#ff6b8b;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--txt);font:15px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;padding-bottom:170px}
+header,main{max-width:1150px;margin:auto;padding:16px}
+header{padding-top:calc(16px + env(safe-area-inset-top))}
+h1{display:flex;align-items:center;gap:12px;font-size:2rem;letter-spacing:-.03em}
+h2{font-size:1.15rem}
+.disco{flex:none;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,var(--bg) 0 7%,var(--ambar) 8% 33%,transparent 34%),repeating-radial-gradient(circle,#000 0 2px,#393142 3px 4px)}
+.tocar .disco#pDisco{animation:roda 2s linear infinite}
+@keyframes roda{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.disco{animation:none!important}}
+nav{display:flex;gap:4px;margin-top:14px;border-bottom:1px solid var(--linha);overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;white-space:nowrap}
+nav button.ativo{border-color:var(--ambar);color:var(--ambar)}
+button,input,select,textarea{font:inherit;font-size:16px;color:var(--txt);background:var(--sup);border:1px solid var(--linha);border-radius:8px;padding:8px 12px;max-width:100%}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--ambar);outline-offset:2px}
+.principal{background:var(--ambar);border-color:var(--ambar);color:#1b1200;font-weight:700}
+.tab{display:none}.tab.ativo{display:block}
+.barra{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.barra input[type=search]{flex:1 1 220px}
+.msg{color:var(--suave);margin:8px 0 12px}
+.msg:empty{display:none}
+.msg.erro{color:var(--rosa)}
+.titulo{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 12px}
+.grelha{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:16px}
+.card{background:var(--sup);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;object-position:top;display:block;cursor:pointer}
+.corpo{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.nome{background:none;border:0;padding:0;text-align:left;font-weight:700;overflow-wrap:anywhere}
+.corpo small,#leitor small{color:var(--suave)}
+.botoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.botoes button,.tag{font-size:13px;padding:5px 9px}
+.estrelas button{background:none;border:0;padding:0 3px;font-size:24px;color:var(--linha)}
+.estrelas button.on{color:var(--ambar)}
+textarea{width:100%;min-height:64px;resize:vertical}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--linha);margin-bottom:14px;border:1px solid var(--linha)}
+#stats div{background:var(--bg);padding:12px}
+#stats strong{display:block;font-size:1.5rem;color:var(--ambar)}
+#modal{position:fixed;inset:0;background:#000b;z-index:5;display:flex;justify-content:center;align-items:flex-start;padding:calc(12px + env(safe-area-inset-top)) 12px 170px}
+.caixa{background:var(--bg);border:1px solid var(--linha);border-radius:12px;width:min(900px,100%);max-height:100%;overflow:auto;padding:0 16px 16px;-webkit-overflow-scrolling:touch}
+.faixa{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--linha)}
+.faixa span{flex:1;min-width:0;overflow-wrap:anywhere}
+#leitor{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--sup);border-top:2px solid var(--ambar);display:flex;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+#leitor .info{flex:1;min-width:0}
+#leitor .info>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#audio{width:min(360px,40vw)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:150px;z-index:20;background:var(--txt);color:var(--bg);padding:8px 16px;border-radius:20px;width:max-content;max-width:90vw}
+#toast:empty{display:none}
+@media(max-width:640px){
+ #leitor{flex-wrap:wrap;gap:8px}
+ #audio{width:100%;order:3}
+ .barra select,.barra button{flex:1 1 140px}
+ .grelha{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #colecao{grid-template-columns:1fr}
+}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Discoteca</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><span class="disco"></span>Discoteca</h1>
+  <nav>
+    <button data-tab="pesquisar" class="ativo">Pesquisar</button>
+    <button data-tab="random">Randomizador</button>
+    <button data-tab="lista">A Minha Lista</button>
+  </nav>
+</header>
+<main>
+  <section id="pesquisar" class="tab ativo">
+    <form id="form" class="barra">
+      <input id="termo" type="search" placeholder="Nome do disco, música ou artista" aria-label="Nome">
+      <select id="tipo" aria-label="Tipo">
+        <option value="album">Álbuns / Discos</option>
+        <option value="song">Músicas</option>
+        <option value="musicArtist">Cantores / Bandas</option>
+      </select>
+      <select id="genero" class="gen" aria-label="Estilo"></select>
+      <button class="principal">Pesquisar</button>
+    </form>
+    <p id="msg" class="msg" role="status">Escreve um nome ou escolhe um estilo para começar.</p>
+    <div id="resultados" class="grelha fila"></div>
+  </section>
+
+  <section id="random" class="tab">
+    <div class="barra">
+      <select id="generoR" class="gen" aria-label="Estilo"></select>
+      <button id="sortear" class="principal">Sortear Música</button>
+    </div>
+    <p id="msgR" class="msg" role="status"></p>
+    <div id="sorteio" class="grelha fila"></div>
+    <div class="titulo"><h2>Sorteadas recentemente</h2><button id="limpar">Limpar histórico</button></div>
+    <div id="historico" class="grelha fila"></div>
+  </section>
+
+  <section id="lista" class="tab">
+    <div id="stats"></div>
+    <div class="barra">
+      <input id="fTexto" type="search" placeholder="Título, artista ou nota" aria-label="Filtrar por texto">
+      <select id="fEstado" aria-label="Estado"><option value="">Todos os estados</option><option>Quero Ouvir</option><option>Ouvido</option><option>Favorito</option></select>
+      <select id="fGenero" class="gen" aria-label="Estilo"></select>
+      <select id="fTag" aria-label="Tag"></select>
+    </div>
+    <div class="barra">
+      <button id="exportar">Exportar JSON</button>
+      <button id="importar">Importar JSON</button>
+      <input id="ficheiro" type="file" accept=".json,application/json" hidden>
+    </div>
+    <p id="msgL" class="msg" role="status"></p>
+    <div id="colecao" class="grelha fila"></div>
+  </section>
+</main>
+
+<div id="modal" hidden>
+  <div class="caixa" role="dialog" aria-modal="true" aria-labelledby="mTitulo">
+    <div class="titulo"><h2 id="mTitulo"></h2><button id="fechar">Fechar</button></div>
+    <p id="mMsg" class="msg"></p>
+    <div id="mCorpo" class="fila"></div>
+  </div>
+</div>
+
+<footer id="leitor">
+  <span id="pDisco" class="disco"></span>
+  <div class="info"><strong id="pTitulo">Nada a tocar</strong><small id="pArtista">Excertos de 30 segundos</small></div>
+  <audio id="audio" controls preload="none" playsinline></audio>
+  <label><input type="checkbox" id="continua" checked> Fila contínua</label>
+</footer>
+<div id="toast" role="status"></div>
+<script src="api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

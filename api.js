@@ -15,37 +15,17 @@ const RANDOM_SEEDS = {
     'Portuguese': ['ornatos violeta', 'xutos e pontapes', 'jorge palma', 'capicua', 'deolinda']
   };
   
-  function itunesJsonp(endpoint, params) {
-    return new Promise((resolve, reject) => {
-      const callbackName = 'itunesCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-      const script = document.createElement('script');
-  
-      const timeout = setTimeout(() => {
-        cleanup();
-        reject(new Error('Tempo limite excedido ao contactar o iTunes.'));
-      }, 9000);
-  
-      function cleanup() {
-        clearTimeout(timeout);
-        delete window[callbackName];
-        if (script.parentNode) script.parentNode.removeChild(script);
+  async function itunesFetch(endpoint, params) {
+      const query = new URLSearchParams(params);
+      const url = `https://itunes.apple.com/${endpoint}?${query.toString()}`;
+    
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
       }
-  
-      window[callbackName] = (data) => {
-        cleanup();
-        resolve(data.results || []);
-      };
-  
-      script.onerror = () => {
-        cleanup();
-        reject(new Error('Não foi possível conectar ao iTunes.'));
-      };
-  
-      const query = new URLSearchParams({ ...params, callback: callbackName });
-      script.src = `https://itunes.apple.com/${endpoint}?${query.toString()}`;
-      document.body.appendChild(script);
-    });
-  }
+      const data = await response.json();
+      return data.results || [];
+}
   
   function fetchArtistPhoto(artistName) {
   return new Promise((resolve) => {
@@ -111,36 +91,39 @@ const RANDOM_SEEDS = {
   }
   
   async function searchMusicAPI(term, entity = 'album', genre = '', limit = 30) {
-    const queryTerm = (term && term.trim()) || genre || 'music';
-    const raw = await itunesJsonp('search', {
-      term: queryTerm,
-      media: 'music',
-      entity,
-      limit: String(limit),
-      country: 'PT'
-    });
-  
-    let mapped = raw
-      .map(item => mapItunesItem(item, entity))
-      .filter(item => item.id);
-  
-    if (genre) {
-      const gLower = genre.toLowerCase();
-      const filtered = mapped.filter(item => item.genre.toLowerCase().includes(gLower));
-      if (filtered.length > 0) mapped = filtered;
-    }
-  
-    if (entity === 'musicArtist') {
-      await Promise.all(
-        mapped.map(async (item) => {
+  const queryTerm = (term && term.trim()) || genre || 'music';
+  const raw = await itunesFetch('search', {
+    term: queryTerm,
+    media: 'music',
+    entity,
+    limit: String(limit),
+    country: 'PT'
+  });
+
+  let mapped = raw
+    .map(item => mapItunesItem(item, entity))
+    .filter(item => item.id);
+
+  if (genre) {
+    const gLower = genre.toLowerCase();
+    const filtered = mapped.filter(item => item.genre.toLowerCase().includes(gLower));
+    if (filtered.length > 0) mapped = filtered;
+  }
+
+  // Só chama a Deezer se for pesquisa de artistas (sem bloquear o resto se falhar)
+  if (entity === 'musicArtist') {
+    await Promise.all(
+      mapped.map(async (item) => {
+        try {
           const photo = await fetchArtistPhoto(item.title);
           if (photo) item.cover = photo;
-        })
-      );
-    }
-  
-    return mapped;
+        } catch (_) {}
+      })
+    );
   }
+
+  return mapped;
+}
   
   async function fetchRandomSongsByGenre(genre = '') {
     const allGenres = Object.keys(RANDOM_SEEDS);

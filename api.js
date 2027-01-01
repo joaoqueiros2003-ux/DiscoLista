@@ -15,26 +15,52 @@ const RANDOM_SEEDS = {
   'Portuguese': ['ornatos violeta', 'xutos e pontapes', 'jorge palma', 'capicua', 'deolinda']
 };
 
+function itunesJsonpFallback(endpoint, params) {
+  return new Promise((resolve, reject) => {
+    const callbackName = 'itunesCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    const script = document.createElement('script');
+    let settled = false;
+
+    function finish(err, results) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try { delete window[callbackName]; } catch (_) {}
+      if (script.parentNode) script.parentNode.removeChild(script);
+      if (err) reject(err);
+      else resolve(results);
+    }
+
+    const timer = setTimeout(() => finish(new Error('Tempo limite excedido (JSONP)')), 8000);
+
+    window[callbackName] = (data) => {
+      finish(null, data?.results || []);
+    };
+
+    script.onerror = () => finish(new Error('O Safari bloqueou a ligação ao iTunes'));
+
+    const query = new URLSearchParams({ ...params, callback: callbackName });
+    script.src = `https://itunes.apple.com/${endpoint}?${query.toString()}`;
+    (document.head || document.body).appendChild(script);
+  });
+}
+
 async function itunesFetch(endpoint, params) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 9000);
+  const timer = setTimeout(() => controller.abort(), 7000);
 
   try {
     const query = new URLSearchParams(params);
     const url = `https://itunes.apple.com/${endpoint}?${query.toString()}`;
     const response = await fetch(url, { signal: controller.signal });
 
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     return data.results || [];
   } catch (err) {
-    if (err.name === 'AbortError') {
-      throw new Error('Tempo limite excedido ao ligar ao iTunes');
-    }
-    throw err;
+    clearTimeout(timer);
+    // No Safari do iPhone, "Load failed" é típico de bloqueio CORS em fetch() -> usa JSONP
+    return await itunesJsonpFallback(endpoint, params);
   } finally {
     clearTimeout(timer);
   }
